@@ -1,3 +1,5 @@
+![Build](https://github.com/<TON-ORG>/incidents-labo-frontend/actions/workflows/ci.yml/badge.svg)
+
 # incidents-labo-api — Frontend
 
 Interface React (Vite) permettant de consulter les locaux et postes, signaler des incidents et suivre

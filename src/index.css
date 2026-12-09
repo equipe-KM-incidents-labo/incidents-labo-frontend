@@ -2,17 +2,30 @@
 
 @theme {
   --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
-  --color-canvas: #f6f5f1;
-  --color-brand: #1e3a5f;
-  --color-brand-hover: #162c47;
-  --color-accent: #c2410c;
+  --color-canvas: #F4F1DE;
+  --color-surface: #D4C4A8;
+  --color-brand: #1B263B;
+  --color-brand-hover: #0D1B2A;
+  --color-brand-soft: #415A77;
+  --color-accent: #778D7A;
+
+  --color-stone-50: #F4F1DE;
+  --color-stone-100: #F4F1DE;
+  --color-stone-200: #D4C4A8;
+  --color-stone-300: #D4C4A8;
+  --color-stone-400: #778D7A;
+  --color-stone-500: #415A77;
+  --color-stone-600: #415A77;
+  --color-stone-700: #1B263B;
+  --color-stone-800: #1B263B;
+  --color-stone-900: #0D1B2A;
 }
 
 @layer base {
   body {
     font-family: var(--font-sans);
     background-color: var(--color-canvas);
-    color: #1c1917;
+    color: #0D1B2A;
     -webkit-font-smoothing: antialiased;
   }
 }

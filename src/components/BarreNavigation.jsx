@@ -31,11 +31,11 @@ function LogoMarque() {
         className="h-9 w-9 shrink-0"
         aria-hidden="true"
       >
-        <rect width="32" height="32" rx="8" fill="#1E3A5F" />
-        <rect x="7" y="7" width="8" height="8" rx="2" fill="#FFFFFF" />
-        <rect x="17" y="7" width="8" height="8" rx="2" fill="#FFFFFF" fillOpacity="0.72" />
-        <rect x="7" y="17" width="8" height="8" rx="2" fill="#FFFFFF" fillOpacity="0.72" />
-        <rect x="17" y="17" width="8" height="8" rx="2" fill="#D97706" />
+        <rect width="32" height="32" rx="8" fill="var(--color-brand-hover)" />
+        <rect x="7" y="7" width="8" height="8" rx="2" fill="var(--color-canvas)" />
+        <rect x="17" y="7" width="8" height="8" rx="2" fill="var(--color-brand-soft)" />
+        <rect x="7" y="17" width="8" height="8" rx="2" fill="var(--color-brand-soft)" />
+        <rect x="17" y="17" width="8" height="8" rx="2" fill="var(--color-accent)" />
       </svg>
       <div>
         <span className="block text-base font-bold tracking-tight text-stone-900">

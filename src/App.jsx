@@ -1,23 +1,46 @@
 import { Route, Routes } from 'react-router-dom';
-import BarreNavigation from './components/BarreNavigation';
-import ListeLocaux from './pages/ListeLocaux';
-import ListePostes from './pages/ListePostes';
-import ListeIncidents from './pages/ListeIncidents';
-import CreerIncident from './pages/CreerIncident';
-import DetailIncident from './pages/DetailIncident';
+import React, { Suspense, lazy } from 'react';
+const BarreNavigation = lazy(()=> import('./components/BarreNavigation'))
+const ListeLocaux = lazy(()=> import('./pages/ListeLocaux'))
+const ListePostes = lazy(()=> import('./pages/ListePostes'))
+const ListeIncidents = lazy(()=> import('./pages/ListeIncidents'))
+const CreerIncident = lazy(()=> import('./pages/CreerIncident'))
+const DetailIncident = lazy(()=> import('./pages/DetailIncident'))
 
 export default function App() {
   return (
-    <div className="application">
+    <div className="min-h-screen bg-canvas text-stone-900">
       <BarreNavigation />
-      <main className="contenu-principal">
-        <Routes>
-          <Route path="/" element={<ListeLocaux />} />
-          <Route path="/locaux/:localId/postes" element={<ListePostes />} />
-          <Route path="/incidents" element={<ListeIncidents />} />
-          <Route path="/incidents/nouveau" element={<CreerIncident />} />
-          <Route path="/incidents/:id" element={<DetailIncident />} />
-        </Routes>
+      <main className="lg:pl-64">
+        <div className="mx-auto max-w-5xl px-4 py-8 sm:px-8">
+          <Routes>
+            <Route path="/" element={
+              <Suspense fallback={<div>Loading...</div>}>
+                <ListeLocaux />
+              </Suspense>
+            } />
+            <Route path="/locaux/:localId/postes" element={
+              <Suspense fallback={<div>Loading...</div>}>
+                <ListePostes />
+              </Suspense>
+            } />
+            <Route path="/incidents" element={
+              <Suspense fallback={<div>Loading...</div>}>
+                <ListeIncidents />
+              </Suspense>
+            } />
+            <Route path="/incidents/nouveau" element={
+              <Suspense fallback={<div>Loading...</div>}>
+                <CreerIncident />
+              </Suspense>
+            } />
+            <Route path="/incidents/:id" element={
+              <Suspense fallback={<div>Loading...</div>}>
+                <DetailIncident />
+              </Suspense>
+            } />
+          </Routes>
+        </div>
       </main>
     </div>
   );

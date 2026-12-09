@@ -1,4 +1,4 @@
-![Build](https://github.com/<TON-ORG>/incidents-labo-frontend/actions/workflows/ci.yml/badge.svg)
+![Build](https://github.com/equipe-KM-incidents-labo/incidents-labo-frontend/actions/workflows/ci.yml/badge.svg)
 
 # incidents-labo-api — Frontend
 

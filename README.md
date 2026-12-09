@@ -1,5 +1,4 @@
 ![Build](https://github.com/equipe-KM-incidents-labo/incidents-labo-frontend/actions/workflows/ci.yml/badge.svg)
-
 # incidents-labo-api — Frontend
 
 Interface React (Vite) permettant de consulter les locaux et postes, signaler des incidents et suivre
@@ -50,8 +49,3 @@ donc codée en dur dans le frontend.
 Ce code de base est volontairement simple et **sans bogue injecté** : votre équipe doit se l'approprier
 en retravaillant la mise en page, les composants, la navigation et l'identité visuelle (logo, nom,
 palette) — voir `ENONCE_PROJET.md` pour les exigences précises.
-
-## État du build
-
-<!-- Remplacez OWNER/REPO par l'organisation et le dépôt réels de votre équipe -->
-![Frontend CI](https://github.com/OWNER/REPO/actions/workflows/frontend-ci.yml/badge.svg)

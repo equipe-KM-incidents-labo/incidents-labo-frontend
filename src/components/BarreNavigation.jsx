@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion } from 'motion/react';
-import { AlertTriangle, Building2, Menu, Plus, X } from 'lucide-react';
+import { AlertTriangle, BarChart3, Building2, Menu, Plus, X } from 'lucide-react';
 
 const LIENS_NAVIGATION = [
   { to: '/', label: 'Locaux', icone: Building2 },
   { to: '/incidents', label: 'Incidents', icone: AlertTriangle },
+  { to: '/statistiques', label: 'Statistiques par local', icone: BarChart3 },
 ];
 
 function estLienActif(cheminActuel, cible) {

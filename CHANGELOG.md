@@ -19,3 +19,9 @@ Le format est basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/)
 ### Modifié
 - Refonte de la mise en page avec barre latérale fixe sur bureau et menu mobile animé.
 - Réorganisation des cinq vues existantes (locaux, postes, incidents, signalement et détail).
+
+## [1.1.0] - 2026-12-10
+
+### Ajouté
+- Ajout de la vue **F3 — Statistiques par local** dans la barre latérale et le menu mobile.
+- Affichage des indicateurs clés par local : nombre d'incidents ouverts, temps moyen de résolution et poste le plus signalé.

@@ -83,7 +83,8 @@ jobs:
           ignore-unfixed: true
           vuln-type: 'os,library'
           severity: 'CRITICAL,HIGH'
-          github-token: ${{ secrets.GITHUB_TOKEN }}
+          token-setup-trivy: ${{ secrets.GITHUB_TOKEN }}
+          github-pat: ${{ secrets.GITHUB_TOKEN }}
 
   release:
     needs: build-and-push-image

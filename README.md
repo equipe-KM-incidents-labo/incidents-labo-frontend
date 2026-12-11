@@ -1,4 +1,5 @@
 ![Build](https://github.com/equipe-KM-incidents-labo/incidents-labo-frontend/actions/workflows/ci.yml/badge.svg)
+[![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=equipe-KM-incidents-labo_incidents-labo-frontend&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=equipe-KM-incidents-labo_incidents-labo-frontend)
 # incidents-labo-api — Frontend
 
 Interface React (Vite) permettant de consulter les locaux et postes, signaler des incidents et suivre

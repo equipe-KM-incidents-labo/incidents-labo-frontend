@@ -96,11 +96,11 @@ export default function StatistiquesLocaux() {
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <div className="rounded-xl border border-stone-200/80 bg-white p-4">
+        <div className="rounded-lg border border-stone-300/70 bg-white/90 p-4 shadow-sm">
           <p className="text-xs font-medium uppercase tracking-wide text-stone-500">Locaux</p>
           <p className="mt-1 text-2xl font-bold text-stone-900">{locaux.length}</p>
         </div>
-        <div className="rounded-xl border border-stone-200/80 bg-white p-4">
+        <div className="rounded-lg border border-stone-300/70 bg-white/90 p-4 shadow-sm">
           <p className="text-xs font-medium uppercase tracking-wide text-stone-500">
             Incidents ouverts
           </p>
@@ -112,7 +112,7 @@ export default function StatistiquesLocaux() {
             {totalOuverts}
           </p>
         </div>
-        <div className="rounded-xl border border-stone-200/80 bg-white p-4">
+        <div className="rounded-lg border border-stone-300/70 bg-white/90 p-4 shadow-sm">
           <p className="text-xs font-medium uppercase tracking-wide text-stone-500">
             Temps moyen global
           </p>
@@ -184,7 +184,7 @@ export default function StatistiquesLocaux() {
       </div>
 
       {statistiquesFiltrees.length === 0 ? (
-        <div className="rounded-xl border border-stone-200/80 bg-white p-8 text-center text-sm text-stone-500">
+        <div className="rounded-lg border border-stone-300/70 bg-white/90 p-8 text-center text-sm text-stone-500 shadow-sm">
           Aucun local ne correspond à votre recherche.
         </div>
       ) : (
@@ -199,7 +199,7 @@ export default function StatistiquesLocaux() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.2, delay: Math.min(index * 0.04, 0.2) }}
               >
-                <article className="flex h-full flex-col rounded-xl border border-stone-200/80 bg-white p-5">
+                <article className="flex h-full flex-col rounded-lg border border-stone-300/70 bg-white/90 p-5 shadow-sm">
                   <div className="flex items-start justify-between gap-3">
                     <div>
                       <h2 className="text-lg font-bold text-stone-900">{stats.local.nom}</h2>

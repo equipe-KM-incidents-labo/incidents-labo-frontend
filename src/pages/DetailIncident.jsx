@@ -110,7 +110,7 @@ export default function DetailIncident() {
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         {/* Colonne principale */}
         <div className="space-y-6 lg:col-span-2">
-          <div className="rounded-xl border border-stone-200/80 bg-white p-6">
+          <div className="rounded-lg border border-stone-300/70 bg-white/90 p-6 shadow-sm">
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-xs font-semibold uppercase tracking-wide text-stone-400">
                 Incident #{incident.id}
@@ -132,7 +132,7 @@ export default function DetailIncident() {
           </div>
 
           {/* Progression et actions de statut */}
-          <div className="rounded-xl border border-stone-200/80 bg-white p-6">
+          <div className="rounded-lg border border-stone-300/70 bg-white/90 p-6 shadow-sm">
             <h2 className="text-sm font-semibold text-stone-900">Cycle de traitement</h2>
 
             <ol className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-5">
@@ -195,7 +195,7 @@ export default function DetailIncident() {
 
         {/* Panneau latéral d'informations */}
         <aside className="space-y-6">
-          <div className="rounded-xl border border-stone-200/80 bg-white p-5">
+          <div className="rounded-lg border border-stone-300/70 bg-white/90 p-5 shadow-sm">
             <h2 className="text-sm font-semibold text-stone-900">Informations</h2>
             <dl className="mt-4 space-y-4 text-sm">
               <div>
@@ -253,7 +253,7 @@ export default function DetailIncident() {
 
           <form
             onSubmit={assignerTechnicien}
-            className="rounded-xl border border-stone-200/80 bg-white p-5"
+            className="rounded-lg border border-stone-300/70 bg-white/90 p-5 shadow-sm"
           >
             <label className="block text-sm font-semibold text-stone-900">
               Assigner un technicien

@@ -52,7 +52,7 @@ export default function CreerIncident() {
         posteId: Number(posteId),
         technicienAssigne: null,
       });
-      navigate(`/incidents/${incident.id}`);
+      await navigate(`/incidents/${incident.id}`);
     } catch (e) {
       setErreur(e.message);
     } finally {

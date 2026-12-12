@@ -25,3 +25,13 @@ Le format est basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/)
 ### Ajouté
 - Ajout de la vue **F3 — Statistiques par local** dans la barre latérale et le menu mobile.
 - Affichage des indicateurs clés par local : nombre d'incidents ouverts, temps moyen de résolution et poste le plus signalé.
+
+## [1.2.0] - 2026-12-12
+
+### Ajouté
+- Assignation automatique d'un technicien à la création d'un incident (**F1 — Assignation automatique**).
+- Indication de la mise hors service automatique d'un poste lorsque le seuil configuré d'incidents haute priorité non résolus est atteint (**F4 — Mise hors service automatique**).
+- Téléchargement de l'export CSV des incidents depuis la liste (**F5 — Export CSV**).
+
+### Modifié
+- Harmonisation du style des cartes avec des angles plus nets, des contours plus visibles, des ombres et un relief au survol.

@@ -59,6 +59,10 @@ export default function ListePostes() {
               {nbFonctionnels} fonctionnel{nbFonctionnels > 1 ? 's' : ''} · {nbHorsService} hors
               service
             </p>
+            <p className="mt-1 text-xs text-stone-500">
+              Un poste peut être mis hors service automatiquement lorsque le seuil configuré
+              d'incidents haute priorité non résolus est atteint.
+            </p>
           </div>
 
           <Link
@@ -72,7 +76,7 @@ export default function ListePostes() {
       </div>
 
       {postes.length === 0 ? (
-        <div className="rounded-xl border border-stone-200/80 bg-white p-8 text-center text-sm text-stone-500">
+        <div className="rounded-lg border border-stone-300/70 bg-white/90 p-8 text-center text-sm text-stone-500 shadow-sm">
           Aucun poste enregistré pour ce local.
         </div>
       ) : (
@@ -85,7 +89,7 @@ export default function ListePostes() {
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.18, delay: Math.min(index * 0.03, 0.2) }}
-                className={`flex flex-col justify-between rounded-xl border bg-white p-5 ${
+                className={`flex flex-col justify-between rounded-lg border bg-white/90 p-5 shadow-sm ${
                   estHorsService ? 'border-red-200 bg-red-50/20' : 'border-stone-200/80'
                 }`}
               >

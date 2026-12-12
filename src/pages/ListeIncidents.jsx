@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'motion/react';
-import { ArrowRight, Calendar, Plus, RotateCcw, Search, User } from 'lucide-react';
+import { ArrowDownToLine, ArrowRight, Calendar, Plus, RotateCcw, Search, User } from 'lucide-react';
 import { api } from '../api/client';
 import Chargement, { MessageErreur } from '../components/EtatsAffichage';
 import Badge from '../components/Badge';
@@ -16,9 +16,11 @@ import {
 export default function ListeIncidents() {
   const [incidents, setIncidents] = useState(null);
   const [erreur, setErreur] = useState(null);
+  const [erreurExport, setErreurExport] = useState(null);
   const [filtreStatut, setFiltreStatut] = useState('TOUS');
   const [filtrePriorite, setFiltrePriorite] = useState('TOUTES');
   const [recherche, setRecherche] = useState('');
+  const [exportEnCours, setExportEnCours] = useState(false);
 
   useEffect(() => {
     api
@@ -50,6 +52,26 @@ export default function ListeIncidents() {
     setRecherche('');
   }
 
+  async function exporterIncidents() {
+    setErreurExport(null);
+    setExportEnCours(true);
+    try {
+      const fichier = await api.exporterIncidents();
+      const url = URL.createObjectURL(fichier);
+      const lien = document.createElement('a');
+      lien.href = url;
+      lien.download = 'km-labos-incidents.csv';
+      document.body.append(lien);
+      lien.click();
+      lien.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (e) {
+      setErreurExport(e.message);
+    } finally {
+      setExportEnCours(false);
+    }
+  }
+
   if (erreur) return <MessageErreur message={erreur} />;
   if (!incidents) return <Chargement />;
 
@@ -69,17 +91,30 @@ export default function ListeIncidents() {
           </p>
         </div>
 
-        <Link
-          to="/incidents/nouveau"
-          className="inline-flex items-center justify-center gap-2 rounded-lg bg-brand px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-brand-hover"
-        >
-          <Plus className="h-4 w-4" aria-hidden="true" />
-          Signaler un incident
-        </Link>
+        <div className="flex flex-col gap-2 sm:flex-row">
+          <button
+            type="button"
+            onClick={exporterIncidents}
+            disabled={exportEnCours}
+            className="inline-flex items-center justify-center gap-2 rounded-lg border border-stone-200 bg-white px-4 py-2.5 text-sm font-semibold text-stone-700 transition-colors hover:bg-stone-50 disabled:opacity-50"
+          >
+            <ArrowDownToLine className="h-4 w-4" aria-hidden="true" />
+            {exportEnCours ? 'Export…' : 'Exporter CSV'}
+          </button>
+          <Link
+            to="/incidents/nouveau"
+            className="inline-flex items-center justify-center gap-2 rounded-lg bg-brand px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-brand-hover"
+          >
+            <Plus className="h-4 w-4" aria-hidden="true" />
+            Signaler un incident
+          </Link>
+        </div>
       </div>
 
+      {erreurExport && <MessageErreur message={erreurExport} />}
+
       {/* Barre de filtres */}
-      <div className="grid grid-cols-1 gap-3 rounded-xl border border-stone-200/80 bg-white p-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-1 gap-3 rounded-lg border border-stone-300/70 bg-white/90 p-4 shadow-sm sm:grid-cols-2 lg:grid-cols-4">
         <div className="sm:col-span-2 lg:col-span-2">
           <label className="block text-xs font-medium text-stone-500">
             Recherche
@@ -144,7 +179,7 @@ export default function ListeIncidents() {
       </div>
 
       {incidentsFiltres.length === 0 ? (
-        <div className="rounded-xl border border-stone-200/80 bg-white p-8 text-center text-sm text-stone-500">
+        <div className="rounded-lg border border-stone-300/70 bg-white/90 p-8 text-center text-sm text-stone-500 shadow-sm">
           Aucun incident ne correspond aux filtres sélectionnés.
         </div>
       ) : (
@@ -158,7 +193,7 @@ export default function ListeIncidents() {
             >
               <Link
                 to={`/incidents/${incident.id}`}
-                className="group flex flex-col gap-3 rounded-xl border border-stone-200/80 bg-white p-5 transition-all hover:border-brand/40 hover:shadow-sm sm:flex-row sm:items-center sm:justify-between"
+                className="group flex flex-col gap-3 rounded-lg border border-stone-300/70 bg-white/90 p-5 shadow-sm transition-all hover:-translate-y-0.5 hover:border-brand/40 hover:shadow-md sm:flex-row sm:items-center sm:justify-between"
               >
                 <div className="min-w-0 space-y-2">
                   <div className="flex flex-wrap items-center gap-2">

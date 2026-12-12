@@ -20,7 +20,6 @@ export default function CreerIncident() {
   const [description, setDescription] = useState('');
   const [priorite, setPriorite] = useState('MOYENNE');
   const [posteId, setPosteId] = useState(() => searchParams.get('posteId') || '');
-  const [technicienAssigne, setTechnicienAssigne] = useState('');
   const [erreur, setErreur] = useState(null);
   const [enCours, setEnCours] = useState(false);
 
@@ -51,7 +50,7 @@ export default function CreerIncident() {
         description,
         priorite,
         posteId: Number(posteId),
-        technicienAssigne: technicienAssigne.trim() || null,
+        technicienAssigne: null,
       });
       navigate(`/incidents/${incident.id}`);
     } catch (e) {
@@ -89,7 +88,7 @@ export default function CreerIncident() {
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <form
           onSubmit={soumettre}
-          className="space-y-5 rounded-xl border border-stone-200/80 bg-white p-6 lg:col-span-2"
+          className="space-y-5 rounded-lg border border-stone-300/70 bg-white/90 p-6 shadow-sm lg:col-span-2"
         >
           <label className="block text-sm font-medium text-stone-800">
             Description du problème
@@ -149,17 +148,6 @@ export default function CreerIncident() {
             </div>
           </fieldset>
 
-          <label className="block text-sm font-medium text-stone-800">
-            Technicien assigné <span className="font-normal text-stone-400">(optionnel)</span>
-            <input
-              type="text"
-              value={technicienAssigne}
-              onChange={(e) => setTechnicienAssigne(e.target.value)}
-              placeholder="Nom du technicien"
-              className="mt-1.5 w-full rounded-lg border border-stone-200 bg-white px-3 py-2 text-sm text-stone-900 placeholder:text-stone-400 focus:border-brand focus:outline-none"
-            />
-          </label>
-
           <div className="flex items-center justify-end gap-3 border-t border-stone-100 pt-4">
             <Link
               to="/incidents"
@@ -177,7 +165,7 @@ export default function CreerIncident() {
           </div>
         </form>
 
-        <aside className="h-fit rounded-xl border border-stone-200/80 bg-white p-5 text-sm text-stone-600">
+        <aside className="h-fit rounded-lg border border-stone-300/70 bg-white/90 p-5 text-sm text-stone-600 shadow-sm">
           <div className="flex items-center gap-2 font-semibold text-stone-900">
             <Info className="h-4 w-4 text-brand" aria-hidden="true" />
             Pour choisir la bonne priorité: 
@@ -192,8 +180,8 @@ export default function CreerIncident() {
               si le poste est inutilisable.
             </li>
             <li>
-              Si aucun technicien n'est précisé, le signalement reste au statut{' '}
-              <strong className="text-stone-700">Ouvert</strong>.
+              Un technicien est attribué automatiquement à la création. Vous le retrouverez dans
+              les détails de l'incident.
             </li>
           </ul>
         </aside>

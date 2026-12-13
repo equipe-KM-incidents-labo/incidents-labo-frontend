@@ -29,6 +29,47 @@ function libellePoste(stats) {
   };
 }
 
+function CarteResume({ titre, valeur, classeValeur = 'text-stone-900', sousTitre }) {
+  return (
+    <div className="rounded-lg border border-stone-300/70 bg-white/90 p-4 shadow-sm">
+      <p className="text-xs font-medium uppercase tracking-wide text-stone-500">{titre}</p>
+      <p className={`mt-1 text-2xl font-bold ${classeValeur}`}>{valeur}</p>
+      {sousTitre && <p className="mt-1 text-xs text-stone-400">{sousTitre}</p>}
+    </div>
+  );
+}
+
+function LigneMetrique({ icone: Icone, libelle, valeur, detail, classeValeur = 'text-sm font-semibold text-stone-900' }) {
+  return (
+    <div className="flex items-start justify-between gap-3">
+      <dt className="flex items-center gap-2 text-sm text-stone-500">
+        <Icone className="h-4 w-4 shrink-0 text-stone-400" aria-hidden="true" />
+        {libelle}
+      </dt>
+      <dd className="text-right">
+        <span className={`block ${classeValeur}`}>{valeur}</span>
+        <span className="text-xs text-stone-400">{detail}</span>
+      </dd>
+    </div>
+  );
+}
+
+function BoutonFiltreBatiment({ actif, onClick, children }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
+        actif
+          ? 'bg-brand text-white'
+          : 'border border-stone-200 bg-white text-stone-600 hover:bg-stone-50'
+      }`}
+    >
+      {children}
+    </button>
+  );
+}
+
 export default function StatistiquesLocaux() {
   const [locaux, setLocaux] = useState(null);
   const [postes, setPostes] = useState([]);
@@ -79,6 +120,12 @@ export default function StatistiquesLocaux() {
       ? null
       : statistiques.reduce((somme, stats) => somme + stats.sommeDureesMs, 0) / totalDurees;
   const sansDateCloture = statistiques.some((stats) => stats.resolusSansDuree > 0);
+  const sousTitreMoyenne =
+    moyenneGlobaleMs != null
+      ? null
+      : statistiques.some((stats) => stats.incidentsResolus > 0)
+        ? 'Durée indisponible'
+        : 'Aucun incident résolu';
 
   return (
     <motion.section
@@ -96,37 +143,17 @@ export default function StatistiquesLocaux() {
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <div className="rounded-lg border border-stone-300/70 bg-white/90 p-4 shadow-sm">
-          <p className="text-xs font-medium uppercase tracking-wide text-stone-500">Locaux</p>
-          <p className="mt-1 text-2xl font-bold text-stone-900">{locaux.length}</p>
-        </div>
-        <div className="rounded-lg border border-stone-300/70 bg-white/90 p-4 shadow-sm">
-          <p className="text-xs font-medium uppercase tracking-wide text-stone-500">
-            Incidents ouverts
-          </p>
-          <p
-            className={`mt-1 text-2xl font-bold ${
-              totalOuverts > 0 ? 'text-amber-800' : 'text-emerald-700'
-            }`}
-          >
-            {totalOuverts}
-          </p>
-        </div>
-        <div className="rounded-lg border border-stone-300/70 bg-white/90 p-4 shadow-sm">
-          <p className="text-xs font-medium uppercase tracking-wide text-stone-500">
-            Temps moyen global
-          </p>
-          <p className="mt-1 text-2xl font-bold text-stone-900">
-            {moyenneGlobaleMs == null ? '—' : formaterDuree(moyenneGlobaleMs)}
-          </p>
-          {moyenneGlobaleMs == null && (
-            <p className="mt-1 text-xs text-stone-400">
-              {statistiques.some((stats) => stats.incidentsResolus > 0)
-                ? 'Durée indisponible'
-                : 'Aucun incident résolu'}
-            </p>
-          )}
-        </div>
+        <CarteResume titre="Locaux" valeur={locaux.length} />
+        <CarteResume
+          titre="Incidents ouverts"
+          valeur={totalOuverts}
+          classeValeur={totalOuverts > 0 ? 'text-amber-800' : 'text-emerald-700'}
+        />
+        <CarteResume
+          titre="Temps moyen global"
+          valeur={moyenneGlobaleMs == null ? '—' : formaterDuree(moyenneGlobaleMs)}
+          sousTitre={sousTitreMoyenne}
+        />
       </div>
 
       {sansDateCloture && (
@@ -154,30 +181,20 @@ export default function StatistiquesLocaux() {
 
         {batiments.length > 1 && (
           <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filtrer par bâtiment">
-            <button
-              type="button"
+            <BoutonFiltreBatiment
+              actif={batimentActif === 'TOUS'}
               onClick={() => setBatimentActif('TOUS')}
-              className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
-                batimentActif === 'TOUS'
-                  ? 'bg-brand text-white'
-                  : 'border border-stone-200 bg-white text-stone-600 hover:bg-stone-50'
-              }`}
             >
               Tous
-            </button>
+            </BoutonFiltreBatiment>
             {batiments.map((batiment) => (
-              <button
+              <BoutonFiltreBatiment
                 key={batiment}
-                type="button"
+                actif={batimentActif === batiment}
                 onClick={() => setBatimentActif(batiment)}
-                className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
-                  batimentActif === batiment
-                    ? 'bg-brand text-white'
-                    : 'border border-stone-200 bg-white text-stone-600 hover:bg-stone-50'
-                }`}
               >
                 {batiment}
-              </button>
+              </BoutonFiltreBatiment>
             ))}
           </div>
         )}
@@ -192,6 +209,11 @@ export default function StatistiquesLocaux() {
           {statistiquesFiltrees.map((stats, index) => {
             const poste = libellePoste(stats);
             const temps = libelleTempsMoyen(stats);
+            const detailTemps =
+              stats.incidentsResolus === 0
+                ? 'Résolus ou fermés'
+                : `${stats.incidentsResolus} résolu${stats.incidentsResolus > 1 ? 's' : ''} ou fermé${stats.incidentsResolus > 1 ? 's' : ''}`;
+
             return (
               <motion.li
                 key={stats.local.id}
@@ -218,54 +240,29 @@ export default function StatistiquesLocaux() {
                   </div>
 
                   <dl className="mt-5 space-y-3 border-t border-stone-100 pt-4">
-                    <div className="flex items-start justify-between gap-3">
-                      <dt className="flex items-center gap-2 text-sm text-stone-500">
-                        <TriangleAlert className="h-4 w-4 shrink-0 text-stone-400" aria-hidden="true" />
-                        Incidents ouverts
-                      </dt>
-                      <dd className="text-right">
-                        <span
-                          className={`block text-lg font-bold ${
-                            stats.incidentsOuverts > 0 ? 'text-amber-800' : 'text-emerald-700'
-                          }`}
-                        >
-                          {stats.incidentsOuverts}
-                        </span>
-                        <span className="text-xs text-stone-400">
-                          {stats.incidentsOuverts === 0
-                            ? 'Aucun incident en cours'
-                            : 'Non résolus'}
-                        </span>
-                      </dd>
-                    </div>
-
-                    <div className="flex items-start justify-between gap-3">
-                      <dt className="flex items-center gap-2 text-sm text-stone-500">
-                        <Clock className="h-4 w-4 shrink-0 text-stone-400" aria-hidden="true" />
-                        Temps moyen
-                      </dt>
-                      <dd className="text-right">
-                        <span className="block text-sm font-semibold text-stone-900">{temps}</span>
-                        <span className="text-xs text-stone-400">
-                          {stats.incidentsResolus === 0
-                            ? 'Résolus ou fermés'
-                            : `${stats.incidentsResolus} résolu${stats.incidentsResolus > 1 ? 's' : ''} ou fermé${stats.incidentsResolus > 1 ? 's' : ''}`}
-                        </span>
-                      </dd>
-                    </div>
-
-                    <div className="flex items-start justify-between gap-3">
-                      <dt className="flex items-center gap-2 text-sm text-stone-500">
-                        <Monitor className="h-4 w-4 shrink-0 text-stone-400" aria-hidden="true" />
-                        Poste le plus signalé
-                      </dt>
-                      <dd className="text-right">
-                        <span className="block text-sm font-semibold text-stone-900">
-                          {poste.titre}
-                        </span>
-                        <span className="text-xs text-stone-400">{poste.detail}</span>
-                      </dd>
-                    </div>
+                    <LigneMetrique
+                      icone={TriangleAlert}
+                      libelle="Incidents ouverts"
+                      valeur={stats.incidentsOuverts}
+                      classeValeur={`text-lg font-bold ${
+                        stats.incidentsOuverts > 0 ? 'text-amber-800' : 'text-emerald-700'
+                      }`}
+                      detail={
+                        stats.incidentsOuverts === 0 ? 'Aucun incident en cours' : 'Non résolus'
+                      }
+                    />
+                    <LigneMetrique
+                      icone={Clock}
+                      libelle="Temps moyen"
+                      valeur={temps}
+                      detail={detailTemps}
+                    />
+                    <LigneMetrique
+                      icone={Monitor}
+                      libelle="Poste le plus signalé"
+                      valeur={poste.titre}
+                      detail={poste.detail}
+                    />
                   </dl>
                 </article>
               </motion.li>

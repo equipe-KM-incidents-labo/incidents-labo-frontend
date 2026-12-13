@@ -25,6 +25,14 @@ async function appel(chemin, options = {}) {
   return traiterReponse(reponse);
 }
 
+async function telechargerCsv(chemin) {
+  const reponse = await fetch(`${BASE_URL}${chemin}`);
+  if (!reponse.ok) {
+    throw new Error(`Impossible d'exporter les incidents (erreur ${reponse.status}).`);
+  }
+  return reponse.blob();
+}
+
 export const api = {
   // Locaux
   listerLocaux: () => appel('/locaux'),
@@ -36,6 +44,7 @@ export const api = {
 
   // Incidents
   listerIncidents: () => appel('/incidents'),
+  exporterIncidents: () => telechargerCsv('/incidents/export'),
   trouverIncident: (id) => appel(`/incidents/${id}`),
   creerIncident: (donnees) =>
     appel('/incidents', { method: 'POST', body: JSON.stringify(donnees) }),

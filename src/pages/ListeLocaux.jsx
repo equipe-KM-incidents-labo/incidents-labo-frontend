@@ -85,17 +85,17 @@ export default function ListeLocaux() {
 
       {/* Résumé rapide */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <div className="rounded-xl border border-stone-200/80 bg-white p-4">
+        <div className="rounded-lg border border-stone-300/70 bg-white/90 p-4 shadow-sm">
           <p className="text-xs font-medium uppercase tracking-wide text-stone-500">Locaux</p>
           <p className="mt-1 text-2xl font-bold text-stone-900">{locaux.length}</p>
         </div>
-        <div className="rounded-xl border border-stone-200/80 bg-white p-4">
+        <div className="rounded-lg border border-stone-300/70 bg-white/90 p-4 shadow-sm">
           <p className="text-xs font-medium uppercase tracking-wide text-stone-500">
             Postes enregistrés
           </p>
           <p className="mt-1 text-2xl font-bold text-stone-900">{postes.length}</p>
         </div>
-        <div className="rounded-xl border border-stone-200/80 bg-white p-4">
+        <div className="rounded-lg border border-stone-300/70 bg-white/90 p-4 shadow-sm">
           <p className="text-xs font-medium uppercase tracking-wide text-stone-500">
             Postes hors service
           </p>
@@ -158,7 +158,7 @@ export default function ListeLocaux() {
       </div>
 
       {locauxFiltres.length === 0 ? (
-        <div className="rounded-xl border border-stone-200/80 bg-white p-8 text-center text-sm text-stone-500">
+        <div className="rounded-lg border border-stone-300/70 bg-white/90 p-8 text-center text-sm text-stone-500 shadow-sm">
           Aucun local ne correspond à votre recherche.
         </div>
       ) : (
@@ -174,7 +174,7 @@ export default function ListeLocaux() {
               >
                 <Link
                   to={`/locaux/${local.id}/postes`}
-                  className="group flex h-full flex-col justify-between rounded-xl border border-stone-200/80 bg-white p-5 transition-all hover:border-brand/40 hover:shadow-sm"
+                  className="group flex h-full flex-col justify-between rounded-lg border border-stone-300/70 bg-white/90 p-5 shadow-sm transition-all hover:-translate-y-0.5 hover:border-brand/40 hover:shadow-md"
                 >
                   <div>
                     <div className="flex items-start justify-between gap-2">

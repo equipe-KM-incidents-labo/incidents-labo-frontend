@@ -6,9 +6,11 @@ const ListePostes = lazy(()=> import('./pages/ListePostes'))
 const ListeIncidents = lazy(()=> import('./pages/ListeIncidents'))
 const CreerIncident = lazy(()=> import('./pages/CreerIncident'))
 const DetailIncident = lazy(()=> import('./pages/DetailIncident'))
+const StatistiquesLocaux = lazy(()=> import('./pages/StatistiquesLocaux'))
 
 export default function App() {
   return (
+    <Suspense fallback={<div className="p-8 text-sm text-stone-500">Chargement…</div>}>
     <div className="min-h-screen bg-canvas text-stone-900">
       <BarreNavigation />
       <main className="lg:pl-64">
@@ -39,9 +41,15 @@ export default function App() {
                 <DetailIncident />
               </Suspense>
             } />
+            <Route path="/statistiques" element={
+              <Suspense fallback={<div>Loading...</div>}>
+                <StatistiquesLocaux />
+              </Suspense>
+            } />
           </Routes>
         </div>
       </main>
     </div>
+    </Suspense>
   );
 }

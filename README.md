@@ -26,6 +26,48 @@ Les fichiers statiques sont générés dans `dist/`. En production (Kubernetes),
 les requêtes `/api` vers le backend et `/` vers ces fichiers statiques — aucune URL de backend n'est
 donc codée en dur dans le frontend.
 
+## Déployer sur Kubernetes
+
+Les manifestes autonomes sont dans `k8s/` et le chart Helm dans
+`charts/incidents-labo-frontend/`. Ils requièrent un contrôleur Ingress NGINX; le chemin `/api` est
+routé vers le Service backend `incidents-labo-backend:8080` et `/` vers le frontend.
+
+Avec les manifestes, créez d'abord le namespace puis appliquez le fichier de ressources:
+
+```bash
+kubectl apply -f k8s/namespace.yaml
+kubectl apply -f k8s/frontend.yaml
+```
+
+Si l'image GHCR est privée, créez le secret de registre sans enregistrer le jeton dans Git:
+
+```bash
+kubectl create secret docker-registry ghcr-pull-secret \
+	--namespace incidents-labo \
+	--docker-server=ghcr.io \
+	--docker-username="$GITHUB_USER" \
+	--docker-password="$GHCR_READ_PACKAGES_TOKEN"
+```
+
+Avec Helm, `--create-namespace` crée le namespace; le chart crée ConfigMap, Deployment, Service et
+Ingress. Remplacez le nom d'hôte et le Service/port du backend selon votre déploiement:
+
+```bash
+helm upgrade --install incidents-labo-frontend charts/incidents-labo-frontend \
+	--namespace incidents-labo --create-namespace \
+	--set image.tag=v1.2.0 \
+	--set ingress.host=labos.example.com \
+	--set backend.serviceName=incidents-labo-backend \
+	--set backend.servicePort=8080 \
+	--atomic
+```
+
+Pour une image privée, référencez un secret `imagePullSecrets` existant ou activez le Secret du chart
+en fournissant son contenu Docker config via un fichier local non versionné. Le TLS est fourni par un
+Secret Kubernetes existant indiqué dans les valeurs Helm; aucun certificat ni jeton n'est inclus dans
+le dépôt. Pour une image publique utilisée avec les manifestes autonomes, retirez la référence
+`imagePullSecrets` à `ghcr-pull-secret` du Deployment.
+
 ## Structure
 
 | Dossier | Rôle |

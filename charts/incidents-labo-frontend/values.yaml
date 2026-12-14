@@ -3,7 +3,7 @@ replicaCount: 2
 image:
   repository: ghcr.io/equipe-km-incidents-labo/incidents-labo-frontend
   pullPolicy: IfNotPresent
-  tag: v1.2.0
+  tag: v1.2.1
 
 imagePullSecrets: []
 

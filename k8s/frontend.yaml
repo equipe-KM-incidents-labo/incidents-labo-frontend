@@ -45,7 +45,7 @@ spec:
         - name: ghcr-pull-secret
       containers:
         - name: frontend
-          image: ghcr.io/equipe-km-incidents-labo/incidents-labo-frontend:v1.2.0
+          image: ghcr.io/equipe-km-incidents-labo/incidents-labo-frontend:v1.2.1
           imagePullPolicy: IfNotPresent
           ports:
             - name: http

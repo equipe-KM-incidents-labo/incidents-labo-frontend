@@ -33,6 +33,19 @@ jobs:
       - name: Build
         run: npm run build
 
+      - name: Set up Helm
+        uses: azure/setup-helm@v4
+        with:
+          version: v3.17.3
+
+      - name: Lint and render Helm chart
+        run: |
+          helm lint charts/incidents-labo-frontend
+          helm template incidents-labo-frontend charts/incidents-labo-frontend \
+            --namespace incidents-labo \
+            --set image.tag=ci \
+            --set ingress.host=ci.example.com
+
       - name: SonarCloud Scan
         uses: SonarSource/sonarqube-scan-action@a31c9398be7ace6bbfaf30c0bd5d415f843d45e9
         env:
@@ -58,21 +71,24 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@v3
+
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
 
       - name: Convertir le nom du compte/organisation en minuscules
-        run: echo "OWNER_LC=${GITHUB_REPOSITORY_OWNER,,}" >> "$GITHUB_ENV"
+        id: owner
+        run: echo "owner_lc=${GITHUB_REPOSITORY_OWNER,,}" >> "$GITHUB_OUTPUT"
 
-      - name: Build and push Docker image
+      - name: Build local image for Trivy scan
         uses: docker/build-push-action@v6
         with:
           context: .
+          platforms: linux/amd64
           load: true
-          push: ${{ github.event_name != 'pull_request' }}
-          tags: |
-            ghcr.io/${{ env.OWNER_LC }}/incidents-labo-frontend:latest
-            ghcr.io/${{ env.OWNER_LC }}/incidents-labo-frontend:${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || github.sha }}
+          push: false
+          tags: ghcr.io/${{ steps.owner.outputs.owner_lc }}/incidents-labo-frontend:scan
 
       - name: Installer Trivy
         run: |
@@ -91,7 +107,80 @@ jobs:
             --ignore-unfixed \
             --vuln-type os,library \
             --severity CRITICAL,HIGH \
-            ghcr.io/${{ env.OWNER_LC }}/incidents-labo-frontend:latest
+            ghcr.io/${{ steps.owner.outputs.owner_lc }}/incidents-labo-frontend:scan
+
+      - name: Build and push multi-arch Docker image (amd64 & arm64)
+        if: github.event_name != 'pull_request'
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: |
+            ghcr.io/${{ steps.owner.outputs.owner_lc }}/incidents-labo-frontend:latest
+            ghcr.io/${{ steps.owner.outputs.owner_lc }}/incidents-labo-frontend:${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  deploy-to-aks:
+    needs: build-and-push-image
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.DEPLOY_TO_AKS == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      AKS_RESOURCE_GROUP: ${{ vars.AKS_RESOURCE_GROUP }}
+      AKS_CLUSTER_NAME: ${{ vars.AKS_CLUSTER_NAME }}
+      AKS_NAMESPACE: ${{ vars.AKS_NAMESPACE || 'incidents-labo' }}
+      FRONTEND_HOST: ${{ vars.FRONTEND_HOST }}
+      BACKEND_SERVICE_NAME: ${{ vars.BACKEND_SERVICE_NAME || 'incidents-labo-backend' }}
+      BACKEND_SERVICE_PORT: ${{ vars.BACKEND_SERVICE_PORT || '8080' }}
+      GHCR_PULL_SECRET_NAME: ${{ vars.GHCR_PULL_SECRET_NAME }}
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v5
+
+      - name: Set up Helm
+        uses: azure/setup-helm@v4
+        with:
+          version: v3.17.3
+
+      - name: Connexion Azure par OIDC
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Sélectionner le cluster AKS
+        uses: azure/aks-set-context@v4
+        with:
+          resource-group: ${{ env.AKS_RESOURCE_GROUP }}
+          cluster-name: ${{ env.AKS_CLUSTER_NAME }}
+
+      - name: Déployer l’image du commit avec Helm
+        run: |
+          pull_secret_args=()
+          if [[ -n "$GHCR_PULL_SECRET_NAME" ]]; then
+            pull_secret_args+=(--set-string "imagePullSecrets[0].name=$GHCR_PULL_SECRET_NAME")
+          fi
+
+          helm upgrade --install incidents-labo-frontend charts/incidents-labo-frontend \
+            --namespace "$AKS_NAMESPACE" \
+            --create-namespace \
+            --set-string "image.tag=$GITHUB_SHA" \
+            --set-string "ingress.host=$FRONTEND_HOST" \
+            --set-string "backend.serviceName=$BACKEND_SERVICE_NAME" \
+            --set "backend.servicePort=$BACKEND_SERVICE_PORT" \
+            --atomic \
+            --timeout 5m \
+            "${pull_secret_args[@]}"
+
+          kubectl rollout status deployment/incidents-labo-frontend \
+            --namespace "$AKS_NAMESPACE" \
+            --timeout=180s
 
   release:
     needs: build-and-push-image

@@ -1,0 +1,6 @@
+apiVersion: v2
+name: incidents-labo-frontend
+description: Frontend KM Labos et routage Ingress vers l'API backend
+type: application
+version: 0.1.1
+appVersion: "1.2.1"

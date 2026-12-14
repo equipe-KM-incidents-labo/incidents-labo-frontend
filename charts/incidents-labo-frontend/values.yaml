@@ -1,0 +1,38 @@
+replicaCount: 2
+
+image:
+  repository: ghcr.io/equipe-km-incidents-labo/incidents-labo-frontend
+  pullPolicy: IfNotPresent
+  tag: v1.2.1
+
+imagePullSecrets: []
+
+imagePullSecret:
+  create: false
+  dockerConfigJson: ""
+
+service:
+  type: ClusterIP
+  port: 80
+
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    nginx.ingress.kubernetes.io/proxy-body-size: 4m
+  host: km-labos.example.com
+  tls:
+    enabled: false
+    secretName: km-labos-tls
+
+backend:
+  serviceName: incidents-labo-backend
+  servicePort: 8080
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 64Mi
+  limits:
+    cpu: 250m
+    memory: 128Mi
